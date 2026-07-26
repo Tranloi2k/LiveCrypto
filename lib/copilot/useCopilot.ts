@@ -90,7 +90,7 @@ export function useCopilot() {
             ...m,
             content:
               m.content ||
-              `⚠️ Lỗi khi gọi copilot: ${(err as Error).message}`,
+              `⚠️ Copilot request failed: ${(err as Error).message}`,
           }));
         }
       } finally {

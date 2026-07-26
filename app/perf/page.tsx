@@ -43,11 +43,11 @@ export default function PerfPage() {
       <TopNav />
       <main className="mx-auto w-full max-w-5xl flex-1 p-6">
         <div className="mb-6">
-          <h1 className="text-xl font-semibold">Số đo hiệu năng — trực tiếp</h1>
+          <h1 className="text-xl font-semibold">Performance metrics — live</h1>
           <p className="mt-1 text-sm text-muted">
-            Trang công khai. Mọi con số dưới đây được đo thật trên trình duyệt
-            của bạn khi ứng dụng đang xử lý luồng trade thật từ Binance — không
-            phải giá trị dựng sẵn.
+            Public page. Every number below is measured for real in your
+            browser while the app processes the live Binance trade stream — not
+            pre-baked values.
           </p>
         </div>
 
@@ -60,16 +60,16 @@ export default function PerfPage() {
 
         <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
           <Tile
-            label="FPS render"
+            label="Render FPS"
             value={String(perf.fps)}
-            sub="Vòng lặp requestAnimationFrame"
+            sub="requestAnimationFrame loop"
             tone={perf.fps >= 55 ? "up" : perf.fps >= 30 ? "default" : "down"}
           />
           <Tile
-            label="INP (tệ nhất)"
+            label="INP (worst)"
             value={String(perf.inpWorst)}
             unit="ms"
-            sub={`Tương tác gần nhất: ${perf.inpLast}ms`}
+            sub={`Last interaction: ${perf.inpLast}ms`}
             tone={
               perf.inpWorst === 0
                 ? "default"
@@ -81,30 +81,30 @@ export default function PerfPage() {
             }
           />
           <Tile
-            label="Sự kiện / phút"
+            label="Events / min"
             value={market.eventsPerMin.toLocaleString()}
-            sub="Trade nhận trong 60s qua"
+            sub="Trades received in the last 60s"
           />
           <Tile
-            label="Tổng sự kiện đã xử lý"
+            label="Total events processed"
             value={market.totalSeen.toLocaleString()}
-            sub="Từ khi tải trang"
+            sub="Since page load"
           />
           <Tile
-            label="Bộ nhớ JS heap"
+            label="JS heap memory"
             value={perf.heapMB === null ? "N/A" : String(perf.heapMB)}
             unit={perf.heapMB === null ? undefined : "MB"}
-            sub={perf.heapMB === null ? "Trình duyệt không hỗ trợ" : "usedJSHeapSize"}
+            sub={perf.heapMB === null ? "Not supported by this browser" : "usedJSHeapSize"}
           />
           <Tile
-            label="Trade trong buffer"
+            label="Trades in buffer"
             value={market.trades.length.toLocaleString()}
-            sub="Ring buffer (tối đa 15.000)"
+            sub="Ring buffer (max 15,000)"
           />
         </div>
 
         <h2 className="mt-8 mb-3 text-sm font-semibold text-muted">
-          Giá gần nhất theo symbol
+          Latest price by symbol
         </h2>
         <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
           {SYMBOLS.map((s) => (
@@ -121,9 +121,10 @@ export default function PerfPage() {
         </div>
 
         <p className="mt-8 text-xs text-muted">
-          Phương pháp đo: FPS đếm khung hình mỗi giây qua rAF; INP lấy từ
-          PerformanceObserver (loại &quot;event&quot;, ngưỡng 16ms); sự kiện/phút
-          là số trade nhận được trong cửa sổ trượt 60 giây.
+          Methodology: FPS counts frames per second via rAF; INP comes from
+          PerformanceObserver (entry type &quot;event&quot;, 16ms threshold);
+          events/min is the number of trades received in a rolling 60-second
+          window.
         </p>
       </main>
     </div>

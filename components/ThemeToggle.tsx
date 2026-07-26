@@ -68,7 +68,7 @@ export function ThemeToggle() {
   return (
     <button
       onClick={toggle}
-      aria-label="Đổi giao diện sáng/tối"
+      aria-label="Toggle light/dark theme"
       className="flex h-8 w-8 items-center justify-center rounded-lg text-muted transition-colors hover:bg-panel-2 hover:text-foreground"
     >
       {theme === "dark" ? <SunIcon /> : <MoonIcon />}

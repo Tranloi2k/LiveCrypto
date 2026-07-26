@@ -3,11 +3,11 @@
 import { SocketStatus } from "@/lib/binance/ResilientSocket";
 
 const LABELS: Record<SocketStatus, string> = {
-  idle: "Chờ",
-  connecting: "Đang kết nối",
-  open: "Trực tiếp",
-  reconnecting: "Kết nối lại…",
-  closed: "Đã ngắt",
+  idle: "Idle",
+  connecting: "Connecting",
+  open: "Live",
+  reconnecting: "Reconnecting…",
+  closed: "Disconnected",
 };
 
 const DOT: Record<SocketStatus, string> = {

@@ -3,7 +3,7 @@ import { Candle } from "../analytics/candles";
 // Historical OHLC candles from Binance's public data REST mirror.
 // The live trade WebSocket only yields the last few minutes, so anything
 // longer (a day / month / year / 5 years) comes from klines instead. The
-// short "10 phút" range is aggregated live from the trade stream instead
+// short "10 min" range is aggregated live from the trade stream instead
 // (kind: "live"), since Binance has no sub-minute kline.
 
 const KLINES_HOST = "https://data-api.binance.vision/api/v3/klines";
@@ -21,11 +21,11 @@ export interface TimeframeSpec {
 }
 
 export const TIMEFRAMES: TimeframeSpec[] = [
-  { key: "10m", label: "10 phút", kind: "live", windowMs: 10 * 60_000, candleMs: 3_000 },
-  { key: "1d", label: "1 Ngày", kind: "klines", interval: "5m", limit: 288 },
-  { key: "1M", label: "1 Tháng", kind: "klines", interval: "4h", limit: 180 },
-  { key: "1y", label: "1 Năm", kind: "klines", interval: "1d", limit: 365 },
-  { key: "5y", label: "5 Năm", kind: "klines", interval: "1w", limit: 260 },
+  { key: "10m", label: "10 Min", kind: "live", windowMs: 10 * 60_000, candleMs: 3_000 },
+  { key: "1d", label: "1 Day", kind: "klines", interval: "5m", limit: 288 },
+  { key: "1M", label: "1 Month", kind: "klines", interval: "4h", limit: 180 },
+  { key: "1y", label: "1 Year", kind: "klines", interval: "1d", limit: 365 },
+  { key: "5y", label: "5 Years", kind: "klines", interval: "1w", limit: 260 },
 ];
 
 // Binance kline tuple: [openTime, open, high, low, close, volume, closeTime, …]

@@ -10,23 +10,18 @@ import { runTool } from "./tools";
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 function parseWindow(q: string): number {
-  const m = q.match(/(\d+)\s*(gi[oờ]|h(?:our)?|ph[uú]t|min|m)\b/i);
+  const m = q.match(/(\d+)\s*(hours?|hrs?|h|minutes?|mins?|m)\b/i);
   if (!m) return 10;
   const n = parseInt(m[1], 10);
   const unit = m[2].toLowerCase();
-  if (unit.startsWith("gi") || unit === "h" || unit === "hour") return n * 60;
+  if (unit.startsWith("h")) return n * 60;
   return n;
 }
 
 function pickTool(q: string): string {
   const s = q.toLowerCase();
-  if (/(bi[eế]n ?đ[oộ]ng|bi[eê]n đ[oộ]|dao đ[oộ]ng|volatil|swing)/.test(s))
-    return "get_volatility";
-  if (
-    /(mua|b[aá]n|kh[oố]i l[uư][oợ]ng|d[oò]ng ti[eề]n|[aá]p l[uự]c|buy|sell|volume|flow|taker)/.test(
-      s,
-    )
-  )
+  if (/(volatil|swing|range|move|choppy)/.test(s)) return "get_volatility";
+  if (/(buy|sell|volume|flow|taker|pressure|order)/.test(s))
     return "get_order_flow";
   return "get_price_summary";
 }
@@ -47,27 +42,27 @@ function narrate(
   const w = result.windowMinutes as number;
   const base = symbol.replace(/USDT$/, "");
   if (result.samples === 0 || result.error) {
-    return `Chưa đủ dữ liệu cho ${base} trong ${w} phút qua — feed vừa kết nối, thử lại sau vài giây nhé.`;
+    return `Not enough data for ${base} over the last ${w} min — the feed just connected, try again in a few seconds.`;
   }
   switch (tool) {
     case "get_price_summary": {
       const pct = result.changePct as number;
-      const dir = pct > 0.02 ? "tăng" : pct < -0.02 ? "giảm" : "đi ngang";
-      return `Trong ${w} phút qua, ${base} ${dir} ${fmt(Math.abs(pct))}% (${(pct as number) >= 0 ? "+" : "-"}${fmt(Math.abs(result.changeAbs as number))} USDT). Giá hiện tại ${fmt(result.last as number)}, cao nhất ${fmt(result.high as number)}, thấp nhất ${fmt(result.low as number)}, VWAP ${fmt(result.vwap as number)}. Dựa trên ${result.samples} lệnh khớp.`;
+      const dir = pct > 0.02 ? "up" : pct < -0.02 ? "down" : "flat";
+      return `Over the last ${w} min, ${base} is ${dir} ${fmt(Math.abs(pct))}% (${(pct as number) >= 0 ? "+" : "-"}${fmt(Math.abs(result.changeAbs as number))} USDT). Current price ${fmt(result.last as number)}, high ${fmt(result.high as number)}, low ${fmt(result.low as number)}, VWAP ${fmt(result.vwap as number)}. Based on ${result.samples} trades.`;
     }
     case "get_volatility": {
       const rp = result.rangePct as number;
-      const level = rp > 0.5 ? "cao" : rp > 0.15 ? "vừa phải" : "thấp";
-      return `Biến động ${base} trong ${w} phút qua ở mức ${level}: biên độ ${fmt(rp)}% (${fmt(result.range as number)} USDT giữa đỉnh ${fmt(result.high as number)} và đáy ${fmt(result.low as number)}). Tính trên ${result.samples} lệnh.`;
+      const level = rp > 0.5 ? "high" : rp > 0.15 ? "moderate" : "low";
+      return `${base} volatility over the last ${w} min is ${level}: range ${fmt(rp)}% (${fmt(result.range as number)} USDT between a high of ${fmt(result.high as number)} and a low of ${fmt(result.low as number)}). Across ${result.samples} trades.`;
     }
     case "get_order_flow": {
       const ratio = (result.buyRatio as number) * 100;
       const bias =
-        ratio > 55 ? "phe mua áp đảo" : ratio < 45 ? "phe bán áp đảo" : "khá cân bằng";
-      return `Dòng lệnh ${base} ${w} phút qua ${bias}: ${fmt(ratio)}% khối lượng là lệnh mua chủ động (mua ${fmt(result.buyVolume as number, 3)} vs bán ${fmt(result.sellVolume as number, 3)} ${base}). ${result.samples} lệnh được tính.`;
+        ratio > 55 ? "buyers dominate" : ratio < 45 ? "sellers dominate" : "fairly balanced";
+      return `Order flow for ${base} over the last ${w} min: ${bias} — ${fmt(ratio)}% of volume was aggressive buying (bought ${fmt(result.buyVolume as number, 3)} vs sold ${fmt(result.sellVolume as number, 3)} ${base}). ${result.samples} trades counted.`;
     }
     default:
-      return "Mình chưa xử lý được câu hỏi này.";
+      return "I can't handle that question yet.";
   }
 }
 
@@ -77,7 +72,7 @@ export async function* runMockCopilot(
   const question =
     [...req.messages].reverse().find((m) => m.role === "user")?.content ?? "";
 
-  yield { type: "status", text: "Đang đọc dữ liệu thị trường…" };
+  yield { type: "status", text: "Reading market data…" };
   await sleep(180);
 
   const tool = pickTool(question);

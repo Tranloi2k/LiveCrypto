@@ -7,9 +7,9 @@ import { useCopilot, ToolTrace } from "@/lib/copilot/useCopilot";
 import { CopilotContext } from "@/lib/copilot/protocol";
 
 const SUGGESTIONS = [
-  "BTC biến động thế nào 10 phút qua?",
-  "Áp lực mua hay bán đang mạnh hơn?",
-  "Tóm tắt giá 1 phút gần nhất",
+  "How volatile has BTC been in the last 10 min?",
+  "Is buy or sell pressure stronger right now?",
+  "Summarize the price over the last minute",
 ];
 
 function ToolChip({ tool }: { tool: ToolTrace }) {
@@ -18,7 +18,7 @@ function ToolChip({ tool }: { tool: ToolTrace }) {
       <span className="text-accent">⚙ {tool.name}</span>
       <span className="tabular"> ({JSON.stringify(tool.args)})</span>
       {tool.result !== undefined && (
-        <span className="text-up"> ✓ đã lấy dữ liệu</span>
+        <span className="text-up"> ✓ data fetched</span>
       )}
     </div>
   );
@@ -74,8 +74,8 @@ export function Copilot({
         {onHide && (
           <button
             onClick={onHide}
-            aria-label="Ẩn AI Copilot"
-            title="Ẩn"
+            aria-label="Hide AI Copilot"
+            title="Hide"
             className="ml-auto flex h-6 w-6 items-center justify-center rounded text-muted hover:bg-panel-2 hover:text-foreground"
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden>
@@ -94,7 +94,7 @@ export function Copilot({
         {empty && (
           <div className="space-y-2">
             <p className="text-xs text-muted">
-              Hỏi bằng ngôn ngữ tự nhiên về dòng dữ liệu đang chảy:
+              Ask in natural language about the live data stream:
             </p>
             {SUGGESTIONS.map((s) => (
               <button
@@ -147,7 +147,7 @@ export function Copilot({
         <input
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder={`Hỏi về ${symbol.replace("USDT", "")}…`}
+          placeholder={`Ask about ${symbol.replace("USDT", "")}…`}
           className="flex-1 rounded-md border border-border bg-panel-2 px-3 py-2 text-sm outline-none focus:border-accent/60"
         />
         <button
@@ -155,7 +155,7 @@ export function Copilot({
           disabled={isStreaming || !input.trim()}
           className="rounded-md bg-accent px-3 py-2 text-sm font-medium text-white disabled:opacity-40"
         >
-          {isStreaming ? "…" : "Gửi"}
+          {isStreaming ? "…" : "Send"}
         </button>
       </form>
     </div>
